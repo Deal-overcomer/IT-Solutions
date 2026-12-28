@@ -20,8 +20,8 @@ model Account {
   userId   Int           @map("user_id")
   currency String        @db.Char(3)
   user     User          @relation(fields: [userId], references: [id])
-  outgoing Transaction[] @relation("from")
-  incoming Transaction[] @relation("to")
+  outgoing Transaction[] @relation("from") // Баланс юзеров считается за счет истории транзакции, сомнительно. Яб немного поменял архитектуру где будет поле user.balance
+  incoming Transaction[] @relation("to") // Обновляться balance будет в кроне в определенное время (проверка на актуальность), такоим образом мы грузим базу данных в контролируемый период
 
   @@map("accounts")
 }
@@ -30,7 +30,7 @@ model Transaction {
   id            Int               @id @default(autoincrement())
   accountFromId Int?              @map("account_from")
   accountToId   Int?              @map("account_to")
-  amount        Float
+  amount        Float // Тоже вопросы есть, яб использовал Decimal для дробных сумм
   status        TransactionStatus
   parentId      Int?              @map("parent_id")
   createdAt     DateTime          @map("created_at") @db.Timestamptz(3)
